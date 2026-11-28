@@ -7,6 +7,7 @@
 
   <!-- Favicon temporal con monograma N&I (cuando tengas tu logo: <link rel="icon" href="img/logo.png" type="image/png">) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235E6F56' stroke='%23DFC89B' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23FAF7F2' font-family='Georgia, serif' font-size='22' font-weight='bold'%3EN%26I%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="img/logo.png" />
 
   <!-- Vista previa enriquecida para WhatsApp y redes sociales (Open Graph) -->
   <meta name="description" content="¡Nos casamos! Acompáñanos el 26 de Junio de 2027 en Sotillo de la Adrada y La Adrada. Abre tu invitación y confirma asistencia." />
@@ -72,6 +73,9 @@
       </div>
 
       <p class="envelope-hint">Toca o haz clic en el sobre para abrir</p>
+      <button type="button" id="skip-envelope-btn" class="skip-envelope-btn" hidden>
+        Entrar directo a la web →
+      </button>
     </div>
   </div>
 
@@ -80,18 +84,36 @@
        ========================================== -->
   <header class="navbar" id="navbar">
     <a href="#inicio" class="nav-brand">N &amp; I</a>
-    <nav class="nav-links">
+
+    <nav class="nav-links" id="nav-links">
       <a href="#historia">Historia</a>
       <a href="#horario">Horario</a>
       <a href="#ubicacion">Ubicación</a>
       <a href="#musica">Música</a>
       <a href="#rsvp" class="nav-cta">Confirmar</a>
     </nav>
+
+    <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </header>
 
   <button id="music-toggle" class="floating-music-btn" aria-label="Silenciar o activar música" title="Música">
-    <span class="music-icon-on" aria-hidden="true">🔊</span>
-    <span class="music-icon-off" aria-hidden="true" hidden>🔇</span>
+    <span class="music-icon-on" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </span>
+    <span class="music-icon-off" aria-hidden="true" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </span>
   </button>
 
   <a href="#rsvp" class="floating-rsvp-btn" id="floating-rsvp">Confirmar asistencia</a>
@@ -132,6 +154,12 @@
         <div class="section-header reveal">
           <span class="section-subtitle">Cómo empezó todo</span>
           <h2 class="section-title">Nuestra Historia</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
         <div class="story-grid">
@@ -177,11 +205,21 @@
         <div class="section-header reveal">
           <span class="section-subtitle">Paso a paso</span>
           <h2 class="section-title">El Gran Día</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
         <div class="timeline">
           <div class="timeline-item reveal">
-            <div class="timeline-icon">⛪</div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M10 4h4M4 21h16M6 21V11l6-5 6 5v10M10 21v-5a2 2 0 0 1 4 0v5"/>
+              </svg>
+            </div>
             <div class="timeline-content">
               <span class="timeline-time">13:00 h</span>
               <h3>Ceremonia</h3>
@@ -190,7 +228,11 @@
           </div>
 
           <div class="timeline-item reveal">
-            <div class="timeline-icon">🥂</div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 22h8M12 15v7M6 3h12l-1.2 6.5a5 5 0 0 1-9.6 0L6 3zM7 7h10"/>
+              </svg>
+            </div>
             <div class="timeline-content">
               <span class="timeline-time">14:30 h</span>
               <h3>Cóctel de bienvenida</h3>
@@ -199,7 +241,11 @@
           </div>
 
           <div class="timeline-item reveal">
-            <div class="timeline-icon">🍽️</div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/>
+              </svg>
+            </div>
             <div class="timeline-content">
               <span class="timeline-time">16:00 h</span>
               <h3>Banquete</h3>
@@ -208,7 +254,13 @@
           </div>
 
           <div class="timeline-item reveal">
-            <div class="timeline-icon">💃</div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
             <div class="timeline-content">
               <span class="timeline-time">19:00 h</span>
               <h3>Baile y Barra Libre</h3>
@@ -217,7 +269,12 @@
           </div>
 
           <div class="timeline-item reveal">
-            <div class="timeline-icon">🚌</div>
+            <div class="timeline-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="14" rx="2"/>
+                <path d="M4 11h16M8 18v2M16 18v2M8 15h.01M16 15h.01"/>
+              </svg>
+            </div>
             <div class="timeline-content">
               <span class="timeline-time">00:00 h / 02:30 h</span>
               <h3>Autobuses de vuelta</h3>
@@ -234,6 +291,12 @@
         <div class="section-header reveal">
           <span class="section-subtitle">Dónde nos vemos</span>
           <h2 class="section-title">Ubicaciones</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
         <div class="locations-grid">
@@ -268,6 +331,12 @@
         <div class="spotify-box reveal">
           <span class="section-subtitle light">¡Ponle ritmo a la fiesta!</span>
           <h2 class="section-title light">Nuestra Playlist de Boda</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
           <p class="spotify-text">
             ¿Cuál es esa canción que en cuanto suena te obliga a levantarte de la silla? Añádela a nuestra lista colaborativa de Spotify para que suene en la barra libre.
           </p>
@@ -298,23 +367,33 @@
         <div class="section-header reveal">
           <span class="section-subtitle">Detalles a tener en cuenta</span>
           <h2 class="section-title">Información Útil</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
-        <div class="info-grid">
           <div class="info-card reveal">
-            <span class="info-icon">👔</span>
-            <h3>Código de vestimenta</h3>
-            <p>Elegante / Cóctel. En junio hace calor durante el día, pero por la noche en la sierra refresca: ¡traed algo ligero por si acaso!</p>
-          </div>
-
-          <div class="info-card reveal">
-            <span class="info-icon">🚌</span>
+            <span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="14" rx="2"/>
+                <path d="M4 11h16M8 18v2M16 18v2M8 15h.01M16 15h.01"/>
+              </svg>
+            </span>
             <h3>Servicio de autobús</h3>
             <p>Pondremos autobuses desde Sotillo hasta el banquete y vuelta al finalizar la fiesta. Indícanos en el formulario si lo vas a utilizar.</p>
           </div>
 
           <div class="info-card reveal">
-            <span class="info-icon">🎁</span>
+            <<span class="info-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="8" width="18" height="4" rx="1"/>
+                <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+              </svg>
+            </span>
             <h3>Un pequeño detalle</h3>
             <p>Vuestra presencia es el mejor regalo que podemos recibir. Si además queréis tener un detalle con nosotros para ayudarnos en esta nueva etapa, preferimos hacerlo a la manera tradicional: en persona y acompañado de un buen abrazo el día de la boda.</p>
           </div>
@@ -328,6 +407,12 @@
         <div class="section-header reveal">
           <span class="section-subtitle">Confirma antes del 1 de Mayo de 2027</span>
           <h2 class="section-title">¿Nos acompañas?</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
         <!-- Aviso si ya rellenó el formulario desde este dispositivo -->
@@ -449,6 +534,12 @@
         <div class="section-header reveal">
           <span class="section-subtitle">¿Tienes alguna duda?</span>
           <h2 class="section-title">Contacta con nosotros</h2>
+          <div class="botanical-divider" aria-hidden="true">
+            <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h38M78 12h38" opacity="0.45"/>
+              <path d="M60 12c-3-6-8-7-11-5 1 4 5 6 11 5zM60 12c3-6 8-7 11-5-1 4-5 6-11 5zM60 12c-2 5-6 7-9 5 1-3 4-5 9-5zM60 12c2 5 6 7 9 5-1-3-4-5-9-5z"/>
+            </svg>
+          </div>
         </div>
 
         <div class="contacts-grid reveal">
@@ -480,6 +571,17 @@
 
   </main>
 
+  <!-- Visor de fotos ampliable (Lightbox) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Cerrar">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Foto anterior">&#8249;</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" src="" alt="" />
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Foto siguiente">&#8250;</button>
+  </div>
+  
   <script src="script.js"></script>
 </body>
 </html>

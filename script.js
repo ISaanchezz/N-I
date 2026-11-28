@@ -9,6 +9,8 @@ const STORAGE_KEY = 'rsvp_nuria_ivan_2027';
 document.addEventListener('DOMContentLoaded', () => {
   initPersonalization();
   initEnvelopeAndMusic();
+  initMobileMenu();
+  initLightbox();
   initCountdown();
   initScrollEffects();
   initCalendarDownload();
@@ -47,6 +49,19 @@ function initEnvelopeAndMusic() {
   let isOpened = false;
   let isPlaying = false;
 
+  const skipBtn = document.getElementById('skip-envelope-btn');
+  const SEEN_KEY = 'sobre_visto_nuria_ivan';
+
+  if (skipBtn && localStorage.getItem(SEEN_KEY)) {
+    skipBtn.hidden = false;
+    skipBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isOpened = true;
+      overlay.style.display = 'none';
+      document.body.classList.remove('locked');
+    });
+  }
+
   function updateMusicIcon() {
     iconOn.hidden = !isPlaying;
     iconOff.hidden = isPlaying;
@@ -55,6 +70,7 @@ function initEnvelopeAndMusic() {
   function openEnvelope() {
     if (isOpened) return;
     isOpened = true;
+    localStorage.setItem(SEEN_KEY, '1');
 
     bgMusic.volume = 0;
     bgMusic.play()
@@ -511,4 +527,101 @@ function initPersonalization() {
       ? `${guestName}, queremos compartir este gran día con vosotros`
       : `${guestName}, queremos compartir este gran día contigo`;
   }
+}
+
+/* =====================================================================
+   MENÚ DESPLEGABLE EN MÓVIL
+   ===================================================================== */
+function initMobileMenu() {
+  const toggleBtn = document.getElementById('menu-toggle');
+  const navLinks = document.getElementById('nav-links');
+  if (!toggleBtn || !navLinks) return;
+
+  function closeMenu() {
+    toggleBtn.classList.remove('active');
+    navLinks.classList.remove('open');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    toggleBtn.classList.toggle('active', isOpen);
+    toggleBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  navLinks.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+}
+
+/* =====================================================================
+   GALERÍA AMPLIABLE (LIGHTBOX CON TECLADO Y SWIPE EN MÓVIL)
+   ===================================================================== */
+function initLightbox() {
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCaption = document.getElementById('lightbox-caption');
+  const closeBtn = document.getElementById('lightbox-close');
+  const prevBtn = document.getElementById('lightbox-prev');
+  const nextBtn = document.getElementById('lightbox-next');
+
+  const photos = Array.from(document.querySelectorAll('.story-photo img'));
+  if (!lightbox || photos.length === 0) return;
+
+  let currentIndex = 0;
+  let touchStartX = 0;
+
+  function showPhoto(index) {
+    currentIndex = (index + photos.length) % photos.length;
+    const img = photos[currentIndex];
+    const card = img.closest('.story-card');
+    const year = card?.querySelector('.story-date-badge')?.textContent || '';
+    const title = card?.querySelector('h3')?.textContent || img.alt || '';
+
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lbCaption.textContent = year ? `${year} · ${title}` : title;
+  }
+
+  function openLightbox(index) {
+    showPhoto(index);
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  photos.forEach((img, idx) => {
+    img.addEventListener('click', () => openLightbox(idx));
+  });
+
+  closeBtn.addEventListener('click', closeLightbox);
+  prevBtn.addEventListener('click', () => showPhoto(currentIndex - 1));
+  nextBtn.addEventListener('click', () => showPhoto(currentIndex + 1));
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.hidden) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPhoto(currentIndex - 1);
+    if (e.key === 'ArrowRight') showPhoto(currentIndex + 1);
+  });
+
+  // Deslizar con el dedo en móvil
+  lightbox.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  lightbox.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 45) {
+      showPhoto(diff > 0 ? currentIndex - 1 : currentIndex + 1);
+    }
+  }, { passive: true });
 }
