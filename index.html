@@ -43,34 +43,30 @@
        ========================================== -->
   <div id="envelope-overlay" class="envelope-overlay" role="button" tabindex="0" aria-label="Abrir invitación de boda">
     <div class="envelope-scene">
-      <p class="envelope-pretitle">Tienes una invitación especial</p>
+      <p class="envelope-pretitle" id="envelope-pretitle">Tienes una invitación especial</p>
 
       <div class="envelope-wrapper" id="envelope">
-        <!-- Interior trasero del sobre -->
         <div class="envelope-back"></div>
-
-        <!-- Solapa superior (tapa completamente el sobre cuando está cerrado) -->
         <div class="envelope-flap"></div>
 
-        <!-- Tarjeta que sale desde el interior -->
+        <!-- Tarjeta que sale y se coloca encima del sobre -->
         <div class="invitation-card">
           <div class="card-border-inner">
+            <span class="card-guest" id="card-guest" hidden></span>
             <span class="card-small">NOS CASAMOS</span>
             <h2 class="card-names">Nuria &amp; Iván</h2>
             <span class="card-date">26 · 06 · 2027</span>
           </div>
         </div>
 
-        <!-- Bolsillo frontal: pliegues izquierdo, derecho e inferior exactos -->
         <div class="envelope-front">
           <div class="flap-left"></div>
           <div class="flap-right"></div>
           <div class="flap-bottom"></div>
         </div>
 
-        <!-- Sello de lacre con logo temporal -->
+        <!-- Sello medallón con vuestro logo -->
         <div class="wax-seal" id="wax-seal">
-          <!-- Cuando tengas tu logo, borra este <svg> y pon: <img src="img/logo.png" alt="Logo N&I"> -->
           <img src="img/logo.png" alt="Logo Nuria e Iván">
         </div>
       </div>
@@ -111,6 +107,7 @@
       <div class="hero-content reveal">
         <p class="hero-kicker">NUESTRO GRAN DÍA</p>
         <h1 class="hero-title">Nuria <span>&amp;</span> Iván</h1>
+        <p class="hero-personal-msg" id="hero-personal-msg">Queremos compartir este gran día contigo</p>
         <div class="hero-divider"><span>✦</span></div>
         <p class="hero-date">26 de Junio de 2027</p>
         <p class="hero-place">Sotillo de la Adrada · La Adrada</p>
@@ -319,12 +316,7 @@
           <div class="info-card reveal">
             <span class="info-icon">🎁</span>
             <h3>Un pequeño detalle</h3>
-            <p>Vuestra presencia es el mejor regalo. Si aun así queréis tener un detalle con nosotros para nuestra luna de miel:</p>
-            <button type="button" id="toggle-iban-btn" class="btn-link">Ver número de cuenta</button>
-            <div id="iban-box" class="iban-box" hidden>
-              <code id="iban-text">ES00 0000 0000 0000 0000 0000</code>
-              <button type="button" id="copy-iban-btn" class="btn-copy">Copiar</button>
-            </div>
+            <p>Vuestra presencia es el mejor regalo que podemos recibir. Si además queréis tener un detalle con nosotros para ayudarnos en esta nueva etapa, preferimos hacerlo a la manera tradicional: en persona y acompañado de un buen abrazo el día de la boda.</p>
           </div>
         </div>
       </div>

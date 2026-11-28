@@ -7,11 +7,11 @@ const WEDDING_DATE = new Date('2027-06-26T13:00:00+02:00').getTime();
 const STORAGE_KEY = 'rsvp_nuria_ivan_2027';
 
 document.addEventListener('DOMContentLoaded', () => {
+  initPersonalization();
   initEnvelopeAndMusic();
   initCountdown();
   initScrollEffects();
   initCalendarDownload();
-  initIbanToggle();
   initRsvpForm();
 });
 
@@ -70,14 +70,20 @@ function initEnvelopeAndMusic() {
 
     envelope.classList.add('open');
 
+    // Fase 2: una vez sale la carta del bolsillo, pasa por delante y se posa encima del sobre
+    setTimeout(() => {
+      envelope.classList.add('card-front');
+    }, 1250);
+
+    // Damos margen para leer la tarjeta en primer plano antes de entrar a la web
     setTimeout(() => {
       overlay.classList.add('fade-out');
       document.body.classList.remove('locked');
-    }, 1500);
+    }, 3400);
 
     setTimeout(() => {
       overlay.style.display = 'none';
-    }, 2400);
+    }, 4300);
   }
 
   overlay.addEventListener('click', openEnvelope);
@@ -463,4 +469,46 @@ function initRsvpForm() {
       submitBtn.textContent = 'Enviar confirmación';
     }
   });
+}
+
+/* =====================================================================
+   PERSONALIZACIÓN DE INVITACIÓN MEDIANTE ENLACE (?para=Nombre)
+   ===================================================================== */
+function initPersonalization() {
+  const params = new URLSearchParams(window.location.search);
+  const rawName = params.get('para');
+  if (!rawName) return;
+
+  // Permite usar "+" o "_" como espacios para que WhatsApp nunca corte el enlace
+  const guestName = rawName.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!guestName) return;
+
+  // Detecta automáticamente si es plural (parejas, familias, grupos) o si añades &p=2
+  const lower = guestName.toLowerCase();
+  const isPlural =
+    params.get('p') === '2' ||
+    /\s(y|e|&)\s/.test(lower) ||
+    guestName.includes(',') ||
+    /\b(familia|chicos|chicas|padres|tios|tíos|primos|abuelos|amigos|todos)\b/.test(lower);
+
+  const pretitleEl = document.getElementById('envelope-pretitle');
+  const cardGuestEl = document.getElementById('card-guest');
+  const heroMsgEl = document.getElementById('hero-personal-msg');
+
+  if (pretitleEl) {
+    pretitleEl.textContent = isPlural
+      ? `${guestName}, tenéis una invitación especial`
+      : `${guestName}, tienes una invitación especial`;
+  }
+
+  if (cardGuestEl) {
+    cardGuestEl.textContent = `Para ${guestName}`;
+    cardGuestEl.hidden = false;
+  }
+
+  if (heroMsgEl) {
+    heroMsgEl.textContent = isPlural
+      ? `${guestName}, queremos compartir este gran día con vosotros`
+      : `${guestName}, queremos compartir este gran día contigo`;
+  }
 }
