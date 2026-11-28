@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nuria e Iván · 26 de Junio de 2027</title>
 
+  <!-- Favicon temporal con monograma N&I (cuando tengas tu logo: <link rel="icon" href="img/logo.png" type="image/png">) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%235E6F56' stroke='%23DFC89B' stroke-width='3'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23FAF7F2' font-family='Georgia, serif' font-size='22' font-weight='bold'%3EN%26I%3C/text%3E%3C/svg%3E" />
+
+  <!-- Vista previa enriquecida para WhatsApp y redes sociales (Open Graph) -->
+  <meta name="description" content="¡Nos casamos! Acompáñanos el 26 de Junio de 2027 en Sotillo de la Adrada y La Adrada. Abre tu invitación y confirma asistencia." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://isaanchezz.github.io/N-I/" />
+  <meta property="og:title" content="Nuria e Iván · 26 de Junio de 2027" />
+  <meta property="og:description" content="Tienes una invitación especial. Toca para abrir el sobre y confirmar tu asistencia a nuestro gran día." />
+  <!-- Sube una foto horizontal vuestra (1200x630 px aprox.) a img/portada-whatsapp.jpg -->
+  <meta property="og:image" content="https://isaanchezz.github.io/N-I/img/portada-whatsapp.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <!-- Tipografías elegantes de Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,9 +30,10 @@
 </head>
 <body class="locked">
 
-  <!-- ==========================================
-       AUDIO DE FONDO (Pon tu archivo musica.mp3)
-       ========================================== -->
+  <!-- Lienzo para el confeti al confirmar asistencia -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- AUDIO DE FONDO -->
   <audio id="bg-music" loop preload="auto">
     <source src="musica.mp3" type="audio/mpeg" />
   </audio>
@@ -29,25 +46,31 @@
       <p class="envelope-pretitle">Tienes una invitación especial</p>
 
       <div class="envelope-wrapper" id="envelope">
-        <!-- Parte trasera del sobre -->
+        <!-- Interior trasero del sobre -->
         <div class="envelope-back"></div>
 
-        <!-- Tarjeta que sale del interior -->
-        <div class="invitation-card">
-          <span class="card-small">NOS CASAMOS</span>
-          <h2 class="card-names">Nuria &amp; Iván</h2>
-          <span class="card-date">26 · 06 · 2027</span>
-        </div>
-
-        <!-- Pliegues laterales e inferior -->
-        <div class="envelope-front"></div>
-
-        <!-- Solapa superior -->
+        <!-- Solapa superior (tapa completamente el sobre cuando está cerrado) -->
         <div class="envelope-flap"></div>
 
-        <!-- Sello de lacre con logo temporal SVG (sustituible por tu <img>) -->
+        <!-- Tarjeta que sale desde el interior -->
+        <div class="invitation-card">
+          <div class="card-border-inner">
+            <span class="card-small">NOS CASAMOS</span>
+            <h2 class="card-names">Nuria &amp; Iván</h2>
+            <span class="card-date">26 · 06 · 2027</span>
+          </div>
+        </div>
+
+        <!-- Bolsillo frontal: pliegues izquierdo, derecho e inferior exactos -->
+        <div class="envelope-front">
+          <div class="flap-left"></div>
+          <div class="flap-right"></div>
+          <div class="flap-bottom"></div>
+        </div>
+
+        <!-- Sello de lacre con logo temporal -->
         <div class="wax-seal" id="wax-seal">
-          <!-- Cuando tengas tu logo, borra este <svg> y pon: <img src="img/tu-logo.png" alt="Logo N&I"> -->
+          <!-- Cuando tengas tu logo, borra este <svg> y pon: <img src="img/logo.png" alt="Logo N&I"> -->
           <svg viewBox="0 0 100 100" class="seal-svg" aria-hidden="true">
             <circle cx="50" cy="50" r="44" fill="none" stroke="#F4E4BC" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
             <text x="50" y="57" text-anchor="middle" fill="#F4E4BC" font-family="Cormorant Garamond, serif" font-size="28" font-weight="600" letter-spacing="2">N&amp;I</text>
@@ -73,13 +96,11 @@
     </nav>
   </header>
 
-  <!-- Botón flotante para silenciar/activar música -->
   <button id="music-toggle" class="floating-music-btn" aria-label="Silenciar o activar música" title="Música">
     <span class="music-icon-on" aria-hidden="true">🔊</span>
     <span class="music-icon-off" aria-hidden="true" hidden>🔇</span>
   </button>
 
-  <!-- Botón flotante rápido al formulario en móvil -->
   <a href="#rsvp" class="floating-rsvp-btn" id="floating-rsvp">Confirmar asistencia</a>
 
   <!-- ==========================================
@@ -97,24 +118,11 @@
         <p class="hero-date">26 de Junio de 2027</p>
         <p class="hero-place">Sotillo de la Adrada · La Adrada</p>
 
-        <!-- Contador regresivo -->
         <div class="countdown" id="countdown" aria-label="Cuenta atrás para la boda">
-          <div class="count-box">
-            <span id="days">00</span>
-            <small>Días</small>
-          </div>
-          <div class="count-box">
-            <span id="hours">00</span>
-            <small>Horas</small>
-          </div>
-          <div class="count-box">
-            <span id="minutes">00</span>
-            <small>Min</small>
-          </div>
-          <div class="count-box">
-            <span id="seconds">00</span>
-            <small>Seg</small>
-          </div>
+          <div class="count-box"><span id="days">00</span><small>Días</small></div>
+          <div class="count-box"><span id="hours">00</span><small>Horas</small></div>
+          <div class="count-box"><span id="minutes">00</span><small>Min</small></div>
+          <div class="count-box"><span id="seconds">00</span><small>Seg</small></div>
         </div>
 
         <div class="hero-actions">
@@ -133,10 +141,8 @@
         </div>
 
         <div class="story-grid">
-          <!-- Hito 1 -->
           <article class="story-card reveal">
             <div class="story-photo">
-              <!-- Sustituye src por tu foto: img/historia1.jpg -->
               <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80" alt="Cómo nos conocimos" loading="lazy">
               <span class="story-date-badge">2019</span>
             </div>
@@ -146,10 +152,9 @@
             </div>
           </article>
 
-          <!-- Hito 2 -->
           <article class="story-card reveal">
             <div class="story-photo">
-              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Nuestro primer viaje" loading="lazy">
+              <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Nuestro hogar" loading="lazy">
               <span class="story-date-badge">2022</span>
             </div>
             <div class="story-body">
@@ -158,7 +163,6 @@
             </div>
           </article>
 
-          <!-- Hito 3 -->
           <article class="story-card reveal">
             <div class="story-photo">
               <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" alt="La pedida" loading="lazy">
@@ -230,7 +234,7 @@
       </div>
     </section>
 
-    <!-- 4. UBICACIONES (CON GOOGLE MAPS Y APPLE MAPS) -->
+    <!-- 4. UBICACIONES -->
     <section id="ubicacion" class="section bg-light">
       <div class="container">
         <div class="section-header reveal">
@@ -239,42 +243,32 @@
         </div>
 
         <div class="locations-grid">
-          <!-- Ceremonia -->
           <div class="location-card reveal">
             <div class="location-badge">Ceremonia · 13:00 h</div>
             <h3>La Ermita de Sotillo de la Adrada</h3>
             <p class="location-address">Sotillo de la Adrada, Ávila</p>
             <p class="location-desc">Os esperamos unos minutos antes para acomodarnos con calma antes de la entrada.</p>
             <div class="map-buttons">
-              <a href="https://www.google.com/maps/search/?api=1&query=Ermita+de+Nuestra+Se%C3%B1ora+de+los+Remedios+Sotillo+de+la+Adrada" target="_blank" rel="noopener" class="btn btn-dark">
-                Google Maps
-              </a>
-              <a href="https://maps.apple.com/?q=Ermita+de+Sotillo+de+la+Adrada,+Avila" target="_blank" rel="noopener" class="btn btn-outline-dark">
-                Apple Maps
-              </a>
+              <a href="https://www.google.com/maps/search/?api=1&query=Ermita+de+Nuestra+Se%C3%B1ora+de+los+Remedios+Sotillo+de+la+Adrada" target="_blank" rel="noopener" class="btn btn-dark">Google Maps</a>
+              <a href="https://maps.apple.com/?q=Ermita+de+Sotillo+de+la+Adrada,+Avila" target="_blank" rel="noopener" class="btn btn-outline-dark">Apple Maps</a>
             </div>
           </div>
 
-          <!-- Banquete -->
           <div class="location-card reveal">
             <div class="location-badge">Cóctel y Banquete · 14:30 h</div>
             <h3>Restaurante La Cabaña</h3>
             <p class="location-address">La Adrada, Ávila</p>
             <p class="location-desc">Rodeado de naturaleza, donde disfrutaremos del cóctel, el banquete y la fiesta.</p>
             <div class="map-buttons">
-              <a href="https://www.google.com/maps/search/?api=1&query=Complejo+La+Caba%C3%B1a+La+Adrada+Avila" target="_blank" rel="noopener" class="btn btn-dark">
-                Google Maps
-              </a>
-              <a href="https://maps.apple.com/?q=Restaurante+La+Cabana,+La+Adrada,+Avila" target="_blank" rel="noopener" class="btn btn-outline-dark">
-                Apple Maps
-              </a>
+              <a href="https://www.google.com/maps/search/?api=1&query=Complejo+La+Caba%C3%B1a+La+Adrada+Avila" target="_blank" rel="noopener" class="btn btn-dark">Google Maps</a>
+              <a href="https://maps.apple.com/?q=Restaurante+La+Cabana,+La+Adrada,+Avila" target="_blank" rel="noopener" class="btn btn-outline-dark">Apple Maps</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. SPOTIFY: PLAYLIST COLABORATIVA -->
+    <!-- 5. SPOTIFY -->
     <section id="musica" class="section bg-sage">
       <div class="container">
         <div class="spotify-box reveal">
@@ -284,7 +278,6 @@
             ¿Cuál es esa canción que en cuanto suena te obliga a levantarte de la silla? Añádela a nuestra lista colaborativa de Spotify para que suene en la barra libre.
           </p>
 
-          <!-- REEMPLAZA el ID de la playlist por el de tu lista colaborativa de Spotify -->
           <div class="spotify-embed-wrapper">
             <iframe
               style="border-radius:12px"
@@ -298,7 +291,6 @@
             </iframe>
           </div>
 
-          <!-- REEMPLAZA este href con el enlace "Invitar colaboradores" de Spotify -->
           <a href="https://open.spotify.com/" target="_blank" rel="noopener" class="btn btn-spotify">
             🎵 Añadir canciones en Spotify
           </a>
@@ -306,7 +298,7 @@
       </div>
     </section>
 
-    <!-- 6. EXTRAS ÚTILES (DRESS CODE, AUTOBUSES, REGALO) -->
+    <!-- 6. INFORMACIÓN ÚTIL -->
     <section class="section bg-white">
       <div class="container">
         <div class="section-header reveal">
@@ -341,7 +333,7 @@
       </div>
     </section>
 
-    <!-- 7. FORMULARIO RSVP -->
+    <!-- 7. FORMULARIO RSVP MEJORADO -->
     <section id="rsvp" class="section bg-light">
       <div class="container container-narrow">
         <div class="section-header reveal">
@@ -349,26 +341,34 @@
           <h2 class="section-title">¿Nos acompañas?</h2>
         </div>
 
+        <!-- Aviso si ya rellenó el formulario desde este dispositivo -->
+        <div id="rsvp-already-sent" class="rsvp-response" hidden>
+          <div class="response-icon">✅</div>
+          <h3>Ya tenemos tu confirmación</h3>
+          <p id="already-sent-summary"></p>
+          <p class="already-sent-note">Si necesitas modificar algún dato, escríbenos por WhatsApp para evitar duplicados.</p>
+          <button type="button" id="reset-rsvp-btn" class="btn btn-outline-dark mt-md">
+            Confirmar a otra persona
+          </button>
+        </div>
+
         <form id="rsvp-form" class="rsvp-form reveal">
-          <!-- Nombre completo -->
           <div class="form-group">
             <label for="nombre">Nombre y apellidos *</label>
             <input type="text" id="nombre" name="nombre" placeholder="Ej. Laura García Pérez" required />
           </div>
 
-          <!-- Teléfono y Email -->
           <div class="form-row">
             <div class="form-group">
               <label for="telefono">Teléfono *</label>
               <input type="tel" id="telefono" name="telefono" placeholder="600 000 000" required />
             </div>
             <div class="form-group">
-              <label for="email">Correo electrónico</label>
+              <label for="email">Correo electrónico <small class="label-hint">(te enviaremos resumen)</small></label>
               <input type="email" id="email" name="email" placeholder="tu@email.com" />
             </div>
           </div>
 
-          <!-- ¿Asistirás? -->
           <div class="form-group">
             <label>¿Asistirás a nuestra boda? *</label>
             <div class="radio-cards">
@@ -383,10 +383,10 @@
             </div>
           </div>
 
-          <!-- Campos condicionales (solo visibles si marca "Sí") -->
+          <!-- Campos condicionales si marca "Sí" -->
           <div id="attendance-details" class="conditional-fields" hidden>
 
-            <!-- Acompañantes -->
+            <!-- Selector de número de acompañantes -->
             <div class="form-group">
               <label for="num_acompanantes">¿Vienes con acompañantes (pareja o hijos)?</label>
               <select id="num_acompanantes" name="num_acompanantes">
@@ -394,20 +394,19 @@
                 <option value="1">1 acompañante</option>
                 <option value="2">2 acompañantes</option>
                 <option value="3">3 acompañantes</option>
-                <option value="4">4 o más acompañantes</option>
+                <option value="4">4 acompañantes</option>
+                <option value="5">5 acompañantes</option>
               </select>
             </div>
 
-            <div class="form-group" id="acompanantes-names-group" hidden>
-              <label for="datos_acompanantes">Nombre y apellidos de tus acompañantes (indica si hay niños)</label>
-              <textarea id="datos_acompanantes" name="datos_acompanantes" rows="2" placeholder="Ej. Carlos Ruiz y Sofía Ruiz (niña 6 años)"></textarea>
-            </div>
+            <!-- Bloques dinámicos individuales por cada acompañante -->
+            <div id="companions-container" class="companions-container" hidden></div>
 
             <!-- Autobús -->
             <div class="form-group">
-              <label for="autobus">¿Vas a utilizar el servicio de autobús?</label>
+              <label for="autobus">¿Vais a utilizar el servicio de autobús?</label>
               <select id="autobus" name="autobus">
-                <option value="No">No, iré por mi cuenta</option>
+                <option value="No">No, iremos por nuestra cuenta</option>
                 <option value="Sí (Ida y vuelta)">Sí, ida y vuelta</option>
                 <option value="Solo ida">Solo ida</option>
                 <option value="Solo vuelta">Solo vuelta</option>
@@ -416,16 +415,16 @@
 
             <!-- Dietas e intolerancias -->
             <div class="form-group">
-              <label>Alergias, intolerancias o dieta especial (tuya o de tus acompañantes)</label>
+              <label>Tus alergias, intolerancias o dieta especial</label>
               <div class="checkbox-grid">
                 <label class="check-pill"><input type="checkbox" name="dietas" value="Celíaco"><span>Celíaco</span></label>
                 <label class="check-pill"><input type="checkbox" name="dietas" value="Vegano"><span>Vegano</span></label>
                 <label class="check-pill"><input type="checkbox" name="dietas" value="Vegetariano"><span>Vegetariano</span></label>
                 <label class="check-pill"><input type="checkbox" name="dietas" value="Sin lactosa"><span>Sin lactosa</span></label>
                 <label class="check-pill"><input type="checkbox" name="dietas" value="Alergia frutos secos"><span>Frutos secos</span></label>
-                <label class="check-pill"><input type="checkbox" name="dietas" value="Menú infantil"><span>Menú infantil</span></label>
+                <label class="check-pill"><input type="checkbox" name="dietas" value="Alergia marisco"><span>Marisco</span></label>
               </div>
-              <input type="text" id="otras_alergias" name="otras_alergias" class="mt-sm" placeholder="Otras alergias o especificar de qué acompañante es cada dieta..." />
+              <input type="text" id="otras_alergias" name="otras_alergias" class="mt-sm" placeholder="Otras alergias o detalles importantes para el restaurante..." />
             </div>
 
             <!-- Canción sugerida -->
@@ -435,7 +434,6 @@
             </div>
           </div>
 
-          <!-- Mensaje para los novios -->
           <div class="form-group">
             <label for="mensaje">Déjanos un mensaje (opcional)</label>
             <textarea id="mensaje" name="mensaje" rows="3" placeholder="¡Qué ganas de celebrarlo con vosotros!"></textarea>
@@ -447,7 +445,7 @@
           <p id="form-error" class="form-error" hidden></p>
         </form>
 
-        <!-- Mensaje de respuesta tras enviar -->
+        <!-- Mensaje tras enviar -->
         <div id="rsvp-response" class="rsvp-response" hidden>
           <div class="response-icon" id="response-icon">💌</div>
           <h3 id="response-title"></h3>
@@ -467,7 +465,6 @@
         <div class="contacts-grid reveal">
           <div class="contact-card">
             <h3>Nuria</h3>
-            <!-- Sustituye 34600000001 por el teléfono real de Nuria -->
             <p class="contact-phone">600 000 001</p>
             <div class="contact-actions">
               <a href="https://wa.me/34600000001?text=Hola%20Nuria%2C%20tengo%20una%20duda%20sobre%20la%20boda" target="_blank" rel="noopener" class="btn btn-whatsapp">WhatsApp</a>
@@ -477,7 +474,6 @@
 
           <div class="contact-card">
             <h3>Iván</h3>
-            <!-- Sustituye 34600000002 por el teléfono real de Iván -->
             <p class="contact-phone">600 000 002</p>
             <div class="contact-actions">
               <a href="https://wa.me/34600000002?text=Hola%20Iv%C3%A1n%2C%20tengo%20una%20duda%20sobre%20la%20boda" target="_blank" rel="noopener" class="btn btn-whatsapp">WhatsApp</a>

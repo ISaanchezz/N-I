@@ -1,10 +1,10 @@
 /* =====================================================================
-   CONFIGURACIÓN PRINCIPAL (Rellena aquí tu enlace de Google Apps Script)
+   CONFIGURACIÓN PRINCIPAL (Pega tu URL de Google Apps Script aquí)
    ===================================================================== */
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTKart-qvOgIyFYJpHW0Z3O4VOVT2YYqQiWuET5yaHuygVwYZmPmgglR5eltLQnVRa/exec';
 
-// Fecha exacta de la boda: 26 de Junio de 2027 a las 13:00 (Hora España)
 const WEDDING_DATE = new Date('2027-06-26T13:00:00+02:00').getTime();
+const STORAGE_KEY = 'rsvp_nuria_ivan_2027';
 
 document.addEventListener('DOMContentLoaded', () => {
   initEnvelopeAndMusic();
@@ -16,8 +16,26 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* =====================================================================
-   1. ANIMACIÓN DEL SOBRE + MÚSICA DE FONDO
+   1. ANIMACIÓN DEL SOBRE + FADE-IN PROGRESIVO DE MÚSICA
    ===================================================================== */
+function fadeInAudio(audio, targetVolume = 0.45, duration = 2600) {
+  audio.volume = 0;
+  const steps = 32;
+  const stepTime = duration / steps;
+  const stepVol = targetVolume / steps;
+  let count = 0;
+
+  const timer = setInterval(() => {
+    count++;
+    if (audio.paused || count >= steps) {
+      audio.volume = targetVolume;
+      clearInterval(timer);
+    } else {
+      audio.volume = Math.min(targetVolume, stepVol * count);
+    }
+  }, stepTime);
+}
+
 function initEnvelopeAndMusic() {
   const overlay = document.getElementById('envelope-overlay');
   const envelope = document.getElementById('envelope');
@@ -38,31 +56,28 @@ function initEnvelopeAndMusic() {
     if (isOpened) return;
     isOpened = true;
 
-    // 1) Arrancamos la música justo dentro del gesto del usuario (clave para iOS/Safari)
-    bgMusic.volume = 0.45;
+    bgMusic.volume = 0;
     bgMusic.play()
       .then(() => {
         isPlaying = true;
         updateMusicIcon();
+        fadeInAudio(bgMusic, 0.45, 2600);
       })
       .catch(() => {
-        // Si no existe musica.mp3 todavía o el navegador bloquea el audio
         isPlaying = false;
         updateMusicIcon();
       });
 
-    // 2) Ejecutamos la animación de apertura del sobre y salida de la tarjeta
     envelope.classList.add('open');
 
-    // 3) Tras ver salir la tarjeta, ocultamos el sobre suavemente
     setTimeout(() => {
       overlay.classList.add('fade-out');
       document.body.classList.remove('locked');
-    }, 1450);
+    }, 1500);
 
     setTimeout(() => {
       overlay.style.display = 'none';
-    }, 2350);
+    }, 2400);
   }
 
   overlay.addEventListener('click', openEnvelope);
@@ -73,12 +88,12 @@ function initEnvelopeAndMusic() {
     }
   });
 
-  // Botón flotante para silenciar / activar la música
   musicBtn.addEventListener('click', () => {
     if (bgMusic.paused) {
       bgMusic.play().then(() => {
         isPlaying = true;
         updateMusicIcon();
+        fadeInAudio(bgMusic, 0.45, 1000);
       }).catch(() => {});
     } else {
       bgMusic.pause();
@@ -89,7 +104,7 @@ function initEnvelopeAndMusic() {
 }
 
 /* =====================================================================
-   2. CONTADOR REGRESIVO EN TIEMPO REAL
+   2. CONTADOR REGRESIVO
    ===================================================================== */
 function initCountdown() {
   const daysEl = document.getElementById('days');
@@ -98,26 +113,16 @@ function initCountdown() {
   const secondsEl = document.getElementById('seconds');
 
   function update() {
-    const now = Date.now();
-    const diff = WEDDING_DATE - now;
-
+    const diff = WEDDING_DATE - Date.now();
     if (diff <= 0) {
-      daysEl.textContent = '00';
-      hoursEl.textContent = '00';
-      minutesEl.textContent = '00';
-      secondsEl.textContent = '00';
+      daysEl.textContent = hoursEl.textContent = minutesEl.textContent = secondsEl.textContent = '00';
       return;
     }
 
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const minutes = Math.floor((diff / (1000 * 60)) % 60);
-    const seconds = Math.floor((diff / 1000) % 60);
-
-    daysEl.textContent = String(days).padStart(2, '0');
-    hoursEl.textContent = String(hours).padStart(2, '0');
-    minutesEl.textContent = String(minutes).padStart(2, '0');
-    secondsEl.textContent = String(seconds).padStart(2, '0');
+    daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+    hoursEl.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+    minutesEl.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+    secondsEl.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
   }
 
   update();
@@ -125,7 +130,7 @@ function initCountdown() {
 }
 
 /* =====================================================================
-   3. NAVBAR AL HACER SCROLL + APARICIÓN DE SECCIONES
+   3. SCROLL EFFECTS
    ===================================================================== */
 function initScrollEffects() {
   const navbar = document.getElementById('navbar');
@@ -133,24 +138,14 @@ function initScrollEffects() {
   const rsvpSection = document.getElementById('rsvp');
 
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 280) {
-      navbar.classList.add('visible');
-    } else {
-      navbar.classList.remove('visible');
-    }
+    navbar.classList.toggle('visible', window.scrollY > 280);
 
-    // Ocultar botón flotante de RSVP cuando ya estás viendo el formulario
     const rect = rsvpSection.getBoundingClientRect();
-    if (rect.top < window.innerHeight && rect.bottom > 0) {
-      floatingRsvp.style.opacity = '0';
-      floatingRsvp.style.pointerEvents = 'none';
-    } else {
-      floatingRsvp.style.opacity = '1';
-      floatingRsvp.style.pointerEvents = 'auto';
-    }
+    const inRsvp = rect.top < window.innerHeight && rect.bottom > 0;
+    floatingRsvp.style.opacity = inRsvp ? '0' : '1';
+    floatingRsvp.style.pointerEvents = inRsvp ? 'none' : 'auto';
   });
 
-  // Animación reveal con IntersectionObserver
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
@@ -164,14 +159,14 @@ function initScrollEffects() {
 }
 
 /* =====================================================================
-   4. EXTRA: BOTÓN "AÑADIR AL CALENDARIO" (.ICS)
+   4. AÑADIR AL CALENDARIO (.ICS)
    ===================================================================== */
 function initCalendarDownload() {
   const btn = document.getElementById('add-calendar-btn');
   if (!btn) return;
 
   btn.addEventListener('click', () => {
-    const icsContent = [
+    const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Boda Nuria e Ivan//ES',
@@ -185,7 +180,7 @@ function initCalendarDownload() {
       'END:VCALENDAR'
     ].join('\r\n');
 
-    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -198,7 +193,7 @@ function initCalendarDownload() {
 }
 
 /* =====================================================================
-   5. EXTRA: MOSTRAR Y COPIAR IBAN
+   5. IBAN DESPLEGABLE + COPIAR
    ===================================================================== */
 function initIbanToggle() {
   const toggleBtn = document.getElementById('toggle-iban-btn');
@@ -222,33 +217,153 @@ function initIbanToggle() {
 }
 
 /* =====================================================================
-   6. FORMULARIO RSVP + ENVÍO A GOOGLE SHEETS
+   6. CONFETI DORADO Y OLIVA AL CONFIRMAR ASISTENCIA
+   ===================================================================== */
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#C4A265', '#DFC89B', '#F4E4BC', '#5E6F56', '#8FA385', '#FFFFFF'];
+  const particles = Array.from({ length: 120 }, () => ({
+    x: canvas.width * (0.2 + Math.random() * 0.6),
+    y: canvas.height * 0.55,
+    vx: (Math.random() - 0.5) * 11,
+    vy: -(Math.random() * 11 + 6),
+    size: Math.random() * 7 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    rotation: Math.random() * Math.PI * 2,
+    vRot: (Math.random() - 0.5) * 0.22,
+    gravity: 0.24,
+    opacity: 1
+  }));
+
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let alive = false;
+
+    particles.forEach((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.99;
+      p.rotation += p.vRot;
+      if (frame > 95) p.opacity = Math.max(0, p.opacity - 0.02);
+
+      if (p.opacity > 0 && p.y < canvas.height + 30) {
+        alive = true;
+        ctx.save();
+        ctx.globalAlpha = p.opacity;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+        ctx.restore();
+      }
+    });
+
+    frame++;
+    if (alive && frame < 220) {
+      requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  requestAnimationFrame(animate);
+}
+
+/* =====================================================================
+   7. FORMULARIO RSVP: ACOMPAÑANTES DINÁMICOS + LOCALSTORAGE + ENVÍO
    ===================================================================== */
 function initRsvpForm() {
   const form = document.getElementById('rsvp-form');
+  const alreadySentBox = document.getElementById('rsvp-already-sent');
+  const alreadySentSummary = document.getElementById('already-sent-summary');
+  const resetRsvpBtn = document.getElementById('reset-rsvp-btn');
+
   const attendanceRadios = document.querySelectorAll('input[name="asistencia"]');
   const detailsBox = document.getElementById('attendance-details');
   const numAcompanantes = document.getElementById('num_acompanantes');
-  const acompanantesGroup = document.getElementById('acompanantes-names-group');
+  const companionsContainer = document.getElementById('companions-container');
+
   const submitBtn = document.getElementById('submit-btn');
   const errorBox = document.getElementById('form-error');
-
   const responseBox = document.getElementById('rsvp-response');
   const responseIcon = document.getElementById('response-icon');
   const responseTitle = document.getElementById('response-title');
   const responseMessage = document.getElementById('response-message');
 
-  // Mostrar/ocultar detalles según si viene o no
+  // Comprobar si ya confirmó anteriormente desde este navegador
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try {
+      const prev = JSON.parse(saved);
+      form.hidden = true;
+      alreadySentBox.hidden = false;
+      alreadySentSummary.textContent = prev.asistencia === 'Sí'
+        ? `¡Hola ${prev.nombre}! Ya tenemos registrada tu asistencia (${prev.total_personas} ${prev.total_personas === 1 ? 'persona' : 'personas'}).`
+        : `¡Hola ${prev.nombre}! Ya tenemos registrada tu respuesta de que no podrás asistir.`;
+    } catch (_) {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  }
+
+  resetRsvpBtn.addEventListener('click', () => {
+    alreadySentBox.hidden = true;
+    form.hidden = false;
+  });
+
+  // Generar campos individuales para cada acompañante
+  function renderCompanions() {
+    const count = parseInt(numAcompanantes.value, 10) || 0;
+    const isAttending = form.querySelector('input[name="asistencia"]:checked')?.value === 'Sí';
+
+    companionsContainer.innerHTML = '';
+    companionsContainer.hidden = count === 0 || !isAttending;
+
+    if (!isAttending || count === 0) return;
+
+    for (let i = 1; i <= count; i++) {
+      const card = document.createElement('div');
+      card.className = 'companion-card';
+      card.innerHTML = `
+        <div class="companion-card-title">Acompañante ${i}</div>
+        <div class="companion-grid">
+          <div>
+            <label for="comp-name-${i}">Nombre y apellidos *</label>
+            <input type="text" id="comp-name-${i}" class="comp-name" placeholder="Nombre del acompañante ${i}" required />
+          </div>
+          <div>
+            <label for="comp-menu-${i}">Tipo de menú</label>
+            <select id="comp-menu-${i}" class="comp-menu">
+              <option value="Adulto">Menú Adulto</option>
+              <option value="Infantil">Menú Infantil</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="comp-diet-${i}">Alergia o dieta especial (opcional)</label>
+          <input type="text" id="comp-diet-${i}" class="comp-diet" placeholder="Ej. Celíaco, sin lactosa, vegetariano..." />
+        </div>
+      `;
+      companionsContainer.appendChild(card);
+    }
+  }
+
   attendanceRadios.forEach((radio) => {
     radio.addEventListener('change', (e) => {
-      detailsBox.hidden = e.target.value !== 'Sí';
+      const attending = e.target.value === 'Sí';
+      detailsBox.hidden = !attending;
+      renderCompanions();
     });
   });
 
-  // Mostrar campo de nombres de acompañantes solo si selecciona 1 o más
-  numAcompanantes.addEventListener('change', (e) => {
-    acompanantesGroup.hidden = e.target.value === '0';
-  });
+  numAcompanantes.addEventListener('change', renderCompanions);
 
   // Envío del formulario
   form.addEventListener('submit', async (e) => {
@@ -256,19 +371,49 @@ function initRsvpForm() {
     errorBox.hidden = true;
 
     const asistencia = form.querySelector('input[name="asistencia"]:checked')?.value || '';
-    const dietasSeleccionadas = Array.from(form.querySelectorAll('input[name="dietas"]:checked'))
-      .map((cb) => cb.value)
-      .join(', ');
+    const dietasTitular = Array.from(form.querySelectorAll('input[name="dietas"]:checked'))
+      .map((cb) => cb.value);
+
+    // Recopilar datos estructurados de cada acompañante
+    let adultos = asistencia === 'Sí' ? 1 : 0;
+    let ninos = 0;
+    const listaAcompanantes = [];
+    const alergiasAcompanantes = [];
+
+    if (asistencia === 'Sí') {
+      companionsContainer.querySelectorAll('.companion-card').forEach((card) => {
+        const cName = card.querySelector('.comp-name').value.trim();
+        const cMenu = card.querySelector('.comp-menu').value;
+        const cDiet = card.querySelector('.comp-diet').value.trim();
+
+        if (cMenu === 'Infantil') ninos++;
+        else adultos++;
+
+        const etiqueta = cDiet ? `${cName} (${cMenu} · ${cDiet})` : `${cName} (${cMenu})`;
+        listaAcompanantes.push(etiqueta);
+
+        if (cDiet) alergiasAcompanantes.push(`${cName}: ${cDiet}`);
+      });
+    }
+
+    const totalPersonas = asistencia === 'Sí' ? adultos + ninos : 0;
+
+    // Combinamos dietas del titular + acompañantes para que salga todo limpio en el resumen de cocina
+    const dietasCombinadas = [];
+    if (dietasTitular.length > 0) dietasCombinadas.push(`Titular: ${dietasTitular.join(', ')}`);
+    if (alergiasAcompanantes.length > 0) dietasCombinadas.push(...alergiasAcompanantes);
 
     const payload = {
       nombre: form.nombre.value.trim(),
       telefono: form.telefono.value.trim(),
       email: form.email.value.trim(),
-      asistencia: asistencia,
-      num_acompanantes: asistencia === 'Sí' ? form.num_acompanantes.value : '0',
-      datos_acompanantes: asistencia === 'Sí' ? form.datos_acompanantes.value.trim() : '',
+      asistencia,
+      total_personas: totalPersonas,
+      num_adultos: adultos,
+      num_ninos: ninos,
+      datos_acompanantes: listaAcompanantes.join(' | '),
       autobus: asistencia === 'Sí' ? form.autobus.value : 'No aplica',
-      dietas: asistencia === 'Sí' ? dietasSeleccionadas : '',
+      dietas: asistencia === 'Sí' ? dietasCombinadas.join(' | ') : '',
       otras_alergias: asistencia === 'Sí' ? form.otras_alergias.value.trim() : '',
       cancion: asistencia === 'Sí' ? form.cancion.value.trim() : '',
       mensaje: form.mensaje.value.trim()
@@ -278,7 +423,6 @@ function initRsvpForm() {
     submitBtn.textContent = 'Enviando...';
 
     try {
-      // Si aún estás probando en local sin haber puesto la URL del script, simulamos el envío
       if (GOOGLE_SCRIPT_URL === 'PEGA_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT') {
         await new Promise((res) => setTimeout(res, 700));
       } else {
@@ -290,18 +434,27 @@ function initRsvpForm() {
         if (!res.ok) throw new Error('Error en el servidor');
       }
 
-      // Mostrar mensaje personalizado según si viene o no
+      // Guardamos en localStorage para recordar que ya respondió
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        nombre: payload.nombre.split(' ')[0],
+        asistencia: payload.asistencia,
+        total_personas: payload.total_personas
+      }));
+
       form.hidden = true;
       responseBox.hidden = false;
 
       if (asistencia === 'Sí') {
+        launchConfetti();
         responseIcon.textContent = '🥂';
         responseTitle.textContent = `¡Qué alegría, ${payload.nombre.split(' ')[0]}!`;
-        responseMessage.textContent = 'Hemos recibido tu confirmación. ¡Te esperamos con muchísima ilusión en nuestro gran día el 26 de junio de 2027!';
+        responseMessage.textContent = payload.email
+          ? 'Hemos recibido tu confirmación y te hemos enviado un resumen a tu correo. ¡Te esperamos en nuestro gran día!'
+          : 'Hemos recibido tu confirmación. ¡Te esperamos con muchísima ilusión el 26 de junio de 2027!';
       } else {
         responseIcon.textContent = '💛';
         responseTitle.textContent = 'Gracias por avisarnos';
-        responseMessage.textContent = `Sentimos mucho que no puedas acompañarnos, ${payload.nombre.split(' ')[0]}, pero te agradecemos de corazón que nos hayas respondido. ¡Te tendremos muy presente y brindaremos por ti!`;
+        responseMessage.textContent = `Sentimos mucho que no puedas acompañarnos, ${payload.nombre.split(' ')[0]}, pero te agradecemos de corazón que nos hayas respondido. ¡Brindaremos por ti!`;
       }
     } catch (err) {
       errorBox.textContent = 'Ha habido un problema al enviar tus datos. Por favor, inténtalo de nuevo o avísanos por WhatsApp.';
